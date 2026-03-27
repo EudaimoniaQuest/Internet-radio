@@ -52,6 +52,7 @@
   <h3>📋 Broken Link Log</h3>
   <textarea id="brokenLog" readonly></textarea><br>
   <button onclick="copyBrokenLog()">📋 Copy Log</button>
+  <button onclick="clearBrokenLog()">🗑️ Clear Log</button>
 
   <script>
     const genreData = {
@@ -1427,6 +1428,10 @@
       "url": "http://streaming.exclusive.radio/er/whitneyhouston/icecast.audio"
     },
     {
+      "name": "Twenty One Pilots",
+      "url": "http://streaming.exclusive.radio/er/twentyonepilots/icecast.audio"
+    },
+    {
       "name": "will.i.am",
       "url": "http://streaming.exclusive.radio/er/william/icecast.audio"
     }
@@ -1578,12 +1583,6 @@
       "name": "Oscar Peterson",
       "url": "http://streaming.exclusive.radio/er/oscarpeterson/icecast.audio"
     }
-  ],
-  "Pop": [
-    {
-      "name": "Twenty One Pilots",
-      "url": "http://streaming.exclusive.radio/er/twentyonepilots/icecast.audio"
-    }
   ]
 };
 
@@ -1593,8 +1592,9 @@
       const audioPlayer = document.getElementById('audioPlayer');
       const brokenLog = document.getElementById('brokenLog');
 
-      let favourites = JSON.parse(localStorage.getItem('favourites') || "[]");
-      let brokenLinks = JSON.parse(localStorage.getItem('brokenLinks') || "[]");
+      let favourites, brokenLinks;
+      try { favourites = JSON.parse(localStorage.getItem('favourites') || "[]"); } catch(e) { favourites = []; }
+      try { brokenLinks = JSON.parse(localStorage.getItem('brokenLinks') || "[]"); } catch(e) { brokenLinks = []; }
 
       const allStations = Object.values(genreData).flat();
       genreData["1 Favourites"] = favourites
@@ -1630,7 +1630,7 @@
             genrePicker.value = genre;
             updateArtistList();
             const options = Array.from(artistPicker.options);
-            const matchOption = options.find(opt => opt.textContent.toLowerCase().includes(term));
+            const matchOption = options.find(opt => opt.textContent.replace(' ⭐', '').toLowerCase().includes(term));
             if (matchOption) {
               matchOption.selected = true;
             }
@@ -1688,7 +1688,16 @@
 
       function copyBrokenLog() {
         navigator.clipboard.writeText(brokenLog.value);
-        alert("Copied to clipboard");
+        const btn = document.querySelector('button[onclick="copyBrokenLog()"]');
+        const original = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => { btn.textContent = original; }, 1500);
+      }
+
+      function clearBrokenLog() {
+        brokenLinks = [];
+        localStorage.removeItem('brokenLinks');
+        brokenLog.value = '';
       }
 
       brokenLog.value = brokenLinks.join('\n');
@@ -1697,6 +1706,7 @@
       window.playStation = playStation;
       window.toggleFavourite = toggleFavourite;
       window.copyBrokenLog = copyBrokenLog;
+      window.clearBrokenLog = clearBrokenLog;
       window.updateArtistList = updateArtistList;
       window.pickRandom = pickRandom;
     });
